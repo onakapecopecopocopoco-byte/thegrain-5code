@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Contact</title>
+<!-- icon.png  -->
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+
+<style>
+
+/* =========================
+   RESET
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --yellow: #FFC32E;
+    --text: #222222;
+    --header-width: 58px;
+    --header-open-width: 210px;
+}
+
+html {
+    min-height: 100%;
+    background-color: #222222;
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow-x: hidden;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 300;
+    background: #222222;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+}
+
+
+/* =========================
+   SLIDE MENU HEADER
+========================= */
+
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: var(--header-width);
+    height: 100vh;
+    height: 100svh;
+
+    background-color: var(--yellow);
+    padding: 25px 18px;
+
+    display: flex;
+    flex-direction: column;
+
+    z-index: 1000;
+
+    transition: width 0.4s ease;
+    overflow: hidden;
+}
+
+header.open {
+    width: var(--header-open-width);
+}
+
+
+/* =========================
+   HAMBURGER BUTTON
+========================= */
+
+.menu-button {
+    width: 24px;
+    height: 24px;
+
+    background: none;
+    border: none;
+
+    display: flex;
+    flex-direction: column; /* PCは縦の点々 */
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.menu-button span {
+    display: block;
+
+    width: 5px;
+    height: 5px;
+
+    border-radius: 50%;
+    background: var(--text);
+
+    transition: 0.3s ease;
+}
+
+
+/* =========================
+   MENU CONTENT
+========================= */
+
+.header-content {
+    margin-top: 55px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    height: calc(100% - 80px);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition: opacity 0.25s ease;
+    white-space: nowrap;
+}
+
+header.open .header-content {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+
+/* =========================
+   NAVIGATION
+========================= */
+
+nav {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    font-family: Arial, sans-serif;
+}
+
+nav a {
+    color: var(--text);
+    text-decoration: none;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    transition: opacity 0.3s ease;
+}
+
+nav a:hover {
+    opacity: 0.5;
+}
+
+
+/* =========================
+   SOCIAL LINKS
+========================= */
+
+.social-links {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.social-icons {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.social-icons a {
+    width: 20px;
+    height: 20px;
+
+    display: block;
+    color: var(--text);
+
+    transition: opacity 0.3s ease;
+}
+
+.social-icons a:hover {
+    opacity: 0.5;
+}
+
+.social-icons svg {
+    width: 100%;
+    height: 100%;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.social-icons svg .dot {
+    fill: currentColor;
+    stroke: none;
+}
+
+.social-icons svg.x-logo {
+    fill: currentColor;
+    stroke: none;
+    transform: scale(0.9);
+}
+
+
+/* =========================
+   DARK OVERLAY
+========================= */
+
+.menu-overlay {
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.55);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    z-index: 900;
+
+    transition:
+        opacity 0.4s ease,
+        visibility 0.4s ease;
+}
+
+header.open ~ .menu-overlay {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+
+/* =========================
+   LOGO - PC
+========================= */
+
+.menu-logo {
+    position: fixed;
+
+    top: 50%;
+    right: 30px;
+    left: auto;
+
+    width: min(65vw, 750px);
+
+    transform: translateX(100vw) translateY(-50%);
+
+    opacity: 0;
+    visibility: hidden;
+
+    z-index: 950;
+
+    transition:
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.4s ease,
+        visibility 0.4s ease;
+
+    pointer-events: none;
+}
+
+.menu-logo img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+header.open ~ .menu-logo {
+    transform: translateX(0) translateY(-50%);
+
+    opacity: 1;
+    visibility: visible;
+}
+
+
+/* =========================
+   CONTACT PAGE (PC)
+========================= */
+
+.contact-page {
+    position: relative;
+
+    width: calc(100% - var(--header-width));
+    min-height: 100vh;
+    min-height: 100svh;
+
+    margin-left: var(--header-width);
+    padding: clamp(36px, 6vh, 60px) 40px clamp(36px, 6vh, 64px);
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    background-color: #222222;
+    overflow-x: hidden;
+
+    isolation: isolate;
+}
+
+/* BACKGROUND IMAGE */
+
+.contact-page::before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    z-index: -1;
+
+    background-image: var(--contact-background);
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-color: #222222;
+}
+
+
+/* =========================
+   CONTACT TITLE
+========================= */
+
+.contact-title {
+    align-self: center;
+    color: white;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: clamp(1.45rem, 2.2vw, 2rem);
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+
+/* =========================
+   CONTACT FORM AREA
+========================= */
+
+.contact-right {
+    margin-left: clamp(35px, 11vw, 160px);
+    margin-top: auto;
+
+    width: min(44%, 620px);
+    min-width: 420px;
+
+    z-index: 5;
+}
+
+
+/* =========================
+   HEADING
+========================= */
+
+.contact-heading {
+    color: white;
+
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: clamp(16px, 1.4vw, 20px);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+
+    margin-bottom: clamp(28px, 6vh, 64px);
+}
+
+
+/* =========================
+   FORM
+========================= */
+
+.contact-form {
+    background: transparent;
+    border: none;
+    padding: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 2.2vh, 22px);
+}
+
+
+/* TWO COLUMN ROWS */
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+
+/* EACH FIELD */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    min-width: 0;
+}
+
+.form-group label {
+    color: white;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+
+    border: 1px solid black;
+    background: rgb(251, 251, 251);
+
+    padding: 10px;
+
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+
+    outline: none;
+}
+
+.form-group input {
+    height: 38px;
+}
+
+.form-group textarea {
+    height: clamp(84px, 12vh, 110px);
+    resize: vertical;
+}
+
+
+/* =========================
+   SUBMIT BUTTON
+========================= */
+
+.submit-button {
+    align-self: flex-start;
+
+    padding: 8px 22px;
+
+    background: white;
+    color: black;
+    border: 1px solid black;
+
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+
+    transition: background 0.3s, color 0.3s;
+}
+
+.submit-button:hover {
+    background: black;
+    color: white;
+}
+
+.submit-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 700px) {
+
+    :root {
+        --header-width: 100%;
+        --header-open-width: 100%;
+    }
+
+    /* HEADER */
+
+    header {
+        width: 100%;
+        height: 38px;
+
+        padding: 7px 20px;
+
+        transition: height 0.45s ease;
+    }
+
+    header.open {
+        width: 100%;
+        height: 230px;
+    }
+
+
+    /* HAMBURGER BUTTON（横の点々） */
+
+    .menu-button {
+        position: absolute;
+
+        top: 7px;
+        right: 20px;
+        left: auto;
+
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+
+        z-index: 1002;
+    }
+
+
+    /* HEADER CONTENT */
+
+    .header-content {
+        position: relative;
+
+        width: 100%;
+        height: 140px;
+
+        margin-top: 45px;
+
+        display: block;
+
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    header.open .header-content {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+
+    /* NAVIGATION */
+
+    nav {
+        display: grid;
+
+        grid-template-columns: max-content max-content;
+
+        column-gap: 24px;
+        row-gap: 20px;
+    }
+
+    nav a {
+        font-size: 14px;
+    }
+
+
+    /* SOCIAL LINKS - BOTTOM RIGHT */
+
+    .social-links {
+        position: absolute;
+
+        right: 0;
+        bottom: 0;
+
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+
+        gap: 10px;
+    }
+
+    .social-icons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+    }
+
+    .social-icons a {
+        width: 19px;
+        height: 19px;
+    }
+
+
+    /* MOBILE LOGO */
+
+    .menu-logo {
+        position: fixed;
+
+        top: auto;
+        bottom: 30px;
+
+        left: 50%;
+
+        width: min(90vw, 600px);
+
+        transform: translate(-50%, 100vh);
+
+        opacity: 0;
+        visibility: hidden;
+
+        z-index: 950;
+
+        transition:
+            transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.4s ease,
+            visibility 0.4s ease;
+
+        pointer-events: none;
+    }
+
+    header.open ~ .menu-logo {
+        transform: translate(-50%, 0);
+
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* CONTACT PAGE */
+
+    .contact-page {
+        width: 100%;
+        margin-left: 0;
+        min-height: 100svh;
+        padding: 74px 0 48px;
+        overflow: visible;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+    }
+
+
+    /* CONTACT TITLE */
+
+    .contact-title {
+        align-self: center;
+        text-align: center;
+        margin-bottom: 24px;
+        font-size: 30px;
+        font-weight: 400;
+        letter-spacing: 0.01em;
+    }
+
+
+    /* CONTACT FORM AREA（ページ下部へ配置） */
+
+    .contact-right {
+        width: calc(100% - 62px);
+        min-width: 0;
+        margin: auto auto 0;
+        padding-top: 40px;
+    }
+
+
+    /* HEADING */
+
+    .contact-heading {
+        font-size: 15px;
+        font-weight: 500;
+        position: static;
+        margin-bottom: 50px;
+    }
+
+
+    /* FORM */
+
+    .contact-form {
+        gap: 16px;
+    }
+
+    .form-row {
+        gap: 10px;
+    }
+
+    .form-group {
+        gap: 6px;
+    }
+
+    .form-group label {
+        font-size: 12px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        font-size: 14px;
+        padding: 9px 10px;
+    }
+
+    .form-group input {
+        height: 44px;
+    }
+
+    .form-group textarea {
+        height: 120px;
+    }
+
+
+    /* SUBMIT BUTTON */
+
+    .submit-button {
+        align-self: flex-start;
+        width: calc((100% - 62px) / 4);
+        min-width: 56px;
+        height: 44px;
+        padding: 0 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        line-height: 1;
+        margin-top: 4px;
+        margin-bottom: 0;
+        white-space: nowrap;
+    }
+
+}
+
+
+/* =========================
+   SMALL MOBILE
+========================= */
+
+@media (max-width: 380px) {
+
+    .contact-right {
+        width: calc(100% - 30px);
+    }
+
+    .contact-heading {
+        font-size: 20px;
+    }
+
+    .form-row {
+        gap: 8px;
+    }
+
+    .form-group label {
+        font-size: 11px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        font-size: 12px;
+    }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     HEADER
+========================= -->
+
+<header id="sideHeader">
+
+    <!-- HAMBURGER BUTTON -->
+
+    <button
+        class="menu-button"
+        id="menuButton"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="headerContent"
+    >
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- HEADER CONTENT -->
+
+    <div class="header-content" id="headerContent">
+
+        <!-- NAVIGATION -->
+
+        <nav>
+            <a href="index.html">HOME</a>
+            <a href="find artist.html">FIND ARTIST</a>
+            <a href="map.html">MAP</a>
+            <a href="contact.html">CONTACT</a>
+        </nav>
+
+        <!-- SOCIAL LINKS -->
+
+        <div class="social-links">
+
+        <div class="social-icons">
+
+        <!-- INSTAGRAM -->
+
+        <a
+        href="https://www.instagram.com/ash__3104/?hl=ja"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Instagram"
+        >
+        <svg viewBox="0 0 24 24">
+
+        <rect
+        x="3"
+        y="3"
+        width="18"
+        height="18"
+        rx="5"
+        />
+
+        <circle
+        cx="12"
+        cy="12"
+        r="4"
+        />
+
+        <circle
+        x="18"
+        cy="6"
+        r="1"
+        class="dot"
+        />
+
+        </svg>
+        </a>
+
+        <!-- X -->
+
+        <a
+        href="https://x.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="X"
+        >
+        <svg viewBox="0 0 24 24" class="x-logo">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+        </a>
+
+    </div>
+
+    </div>
+
+    </div>
+
+</header>
+
+
+
+<!-- =========================
+     DARK OVERLAY
+========================= -->
+
+<div
+    class="menu-overlay"
+    id="menuOverlay"
+></div>
+
+
+<!-- =========================
+     CENTER LOGO
+========================= -->
+
+<div class="menu-logo" id="menuLogo">
+
+    <img
+        src="logo.png"
+        alt="Logo"
+    >
+
+</div>
+
+
+<!-- =========================
+     CONTACT PAGE
+========================= -->
+
+<main class="contact-page">
+
+    <div class="contact-title">
+        Contact
+    </div>
+
+
+    <div class="contact-right">
+
+    <p class="contact-heading">
+    we would love to hear from you
+    </p>
+
+
+    <form class="contact-form">
+
+    <!-- FIRST ROW -->
+
+    <div class="form-row">
+
+    <div class="form-group">
+    <label for="first-name">First_name</label>
+    <input
+        type="text"
+        id="first-name"
+        name="first_name"
+    >
+    </div>
+
+    <div class="form-group">
+    <label for="last-name">Last_name</label>
+    <input
+        type="text"
+        id="last-name"
+        name="last_name"
+    >
+    </div>
+
+    </div>
+
+
+    <!-- SECOND ROW -->
+
+    <div class="form-row">
+
+    <div class="form-group">
+    <label for="phone">phone</label>
+    <input
+        type="tel"
+        id="phone"
+        name="phone"
+    >
+    </div>
+
+    <div class="form-group">
+    <label for="email">email</label>
+    <input
+        type="email"
+        id="email"
+        name="email"
+    >
+    </div>
+
+    </div>
+
+
+    <!-- MESSAGE -->
+
+    <div class="form-group">
+
+    <label for="message">message</label>
+
+    <textarea
+        id="message"
+        name="message"
+    ></textarea>
+
+    </div>
+
+
+    <!-- SUBMIT -->
+
+    <button
+        type="submit"
+        class="submit-button"
+    >
+    Submit
+    </button>
+
+    </form>
+
+    </div>
+
+</main>
+
+
+<!-- =========================
+     EMAILJS
+========================= -->
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script>
+
+<script>
+
+/* =========================
+   RANDOM BACKGROUND
+========================= */
+
+const backgrounds = [
+    "background/contact.background1.jpg",
+    "background/contact.background2.jpg",
+    "background/contact.background3.jpg",
+    "background/contact.background4.jpg",
+    "background/contact.background5.jpg"
+];
+
+const randomIndex = Math.floor(
+    Math.random() * backgrounds.length
+);
+
+document.querySelector(".contact-page").style.setProperty(
+    "--contact-background",
+    `url("${backgrounds[randomIndex]}")`
+);
+
+
+/* =========================
+   EMAILJS INITIALIZATION
+========================= */
+
+emailjs.init({
+    publicKey: "ZDVimAyup5pXmsNOm"
+});
+
+
+/* =========================
+   CONTACT FORM
+========================= */
+
+const contactForm = document.querySelector(".contact-form");
+
+contactForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const submitButton = this.querySelector(".submit-button");
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending...";
+
+    emailjs.sendForm(
+        "service_4k5yfy7",
+        "template_4abvrdh",
+        this
+    )
+
+    .then(function() {
+
+        alert("Thank you! Your message has been sent.");
+
+        contactForm.reset();
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit";
+
+    })
+
+    .catch(function(error) {
+
+        console.error("Email error:", error);
+
+        alert("Sorry, something went wrong. Please try again.");
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit";
+
+    });
+
+});
+
+
+/* =========================
+   HAMBURGER MENU
+========================= */
+
+const header = document.getElementById("sideHeader");
+
+const menuButton = document.getElementById("menuButton");
+
+const menuOverlay = document.getElementById("menuOverlay");
+
+
+/* CLOSE MENU */
+
+function closeMenu() {
+
+    header.classList.remove("open");
+
+    menuButton.setAttribute(
+        "aria-expanded",
+        "false"
+    );
+
+    menuButton.setAttribute(
+        "aria-label",
+        "Open menu"
+    );
+
+}
+
+
+/* OPEN / CLOSE */
+
+menuButton.addEventListener("click", function() {
+
+    const isOpen = header.classList.toggle("open");
+
+    menuButton.setAttribute(
+        "aria-expanded",
+        isOpen
+    );
+
+    menuButton.setAttribute(
+        "aria-label",
+        isOpen ? "Close menu" : "Open menu"
+    );
+
+});
+
+
+/* CLOSE WHEN CLICKING OVERLAY */
+
+menuOverlay.addEventListener("click", function() {
+
+    closeMenu();
+
+});
+
+
+/* CLOSE WITH ESC KEY */
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape") {
+
+        closeMenu();
+
+    }
+
+});
+
+
+/* CLOSE AFTER SELECTING A LINK */
+
+document.querySelectorAll(".header-content nav a").forEach(link => {
+
+    link.addEventListener("click", function() {
+
+        closeMenu();
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>

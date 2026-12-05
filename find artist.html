@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Find Artist</title>
+  <!-- icon.png  -->
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+  <style>
+    /* =========================
+       RESET
+    ========================= */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --yellow: #FFC32E;
+      --text: #222222;
+      --header-width: 58px;
+      --header-open-width: 210px;
+    }
+
+    html, body, button, input, select, textarea {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-weight: 300;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      background-color: #ffffff;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
+
+    /* =========================
+       SLIDE MENU HEADER
+    ========================= */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+
+      width: var(--header-width);
+      height: 100vh;
+      height: 100svh;
+
+      background-color: var(--yellow);
+      padding: 25px 18px;
+
+      display: flex;
+      flex-direction: column;
+
+      z-index: 1000;
+
+      transition: width 0.4s ease;
+      overflow: hidden;
+    }
+
+    header.open {
+      width: var(--header-open-width);
+    }
+
+    /* =========================
+       HAMBURGER BUTTON
+    ========================= */
+    .menu-button {
+      width: 24px;
+      height: 24px;
+
+      background: none;
+      border: none;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .menu-button span {
+      display: block;
+
+      width: 5px;
+      height: 5px;
+
+      border-radius: 50%;
+      background: var(--text);
+
+      transition: 0.3s ease;
+    }
+
+    /* =========================
+       MENU CONTENT
+    ========================= */
+    .header-content {
+      margin-top: 55px;
+
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+
+      height: calc(100% - 80px);
+
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
+    }
+
+    header.open .header-content {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* =========================
+       NAVIGATION
+    ========================= */
+    nav {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    nav a {
+      color: var(--text);
+      text-decoration: none;
+
+      font-size: 14px;
+      font-weight: bold;
+
+      transition: opacity 0.3s ease;
+    }
+
+    nav a:hover {
+      opacity: 0.5;
+    }
+
+    /* =========================
+       SOCIAL LINKS
+    ========================= */
+    .social-links {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .social-icons {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .social-icons a {
+      width: 20px;
+      height: 20px;
+
+      display: block;
+      color: var(--text);
+
+      transition: opacity 0.3s ease;
+    }
+
+    .social-icons a:hover {
+      opacity: 0.5;
+    }
+
+    .social-icons svg {
+      width: 100%;
+      height: 100%;
+
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .social-icons svg .dot {
+      fill: currentColor;
+      stroke: none;
+    }
+
+    .social-icons svg.x-logo {
+      fill: currentColor;
+      stroke: none;
+      transform: scale(0.9);
+    }
+
+    /* =========================
+       DARK OVERLAY
+    ========================= */
+    .menu-overlay {
+      position: fixed;
+      inset: 0;
+
+      background: rgba(0, 0, 0, 0.55);
+
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+
+      z-index: 900;
+
+      transition:
+        opacity 0.4s ease,
+        visibility 0.4s ease;
+    }
+
+    header.open ~ .menu-overlay {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* =========================
+       LOGO - PC
+    ========================= */
+    .menu-logo {
+      position: fixed;
+
+      top: 50%;
+      right: 30px;
+      left: auto;
+
+      width: min(65vw, 750px);
+
+      transform: translateX(100vw) translateY(-50%);
+
+      opacity: 0;
+      visibility: hidden;
+
+      z-index: 950;
+
+      transition:
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.4s ease,
+        visibility 0.4s ease;
+
+      pointer-events: none;
+    }
+
+    .menu-logo img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    header.open ~ .menu-logo {
+      transform: translateX(0) translateY(-50%);
+
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* =========================
+       MOBILE
+    ========================= */
+    @media (max-width: 700px) {
+      :root {
+        --header-width: 100%;
+        --header-open-width: 100%;
+      }
+
+      header {
+        width: 100%;
+        height: 38px;
+
+        padding: 7px 20px;
+
+        transition: height 0.45s ease;
+      }
+
+      header.open {
+        width: 100%;
+        height: 230px;
+      }
+
+      .menu-button {
+        position: absolute;
+
+        top: 7px;
+        right: 20px;
+        left: auto;
+
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+
+        z-index: 1002;
+      }
+
+      .header-content {
+        position: relative;
+
+        width: 100%;
+        height: 140px;
+
+        margin-top: 45px;
+
+        display: block;
+
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      header.open .header-content {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+
+      nav {
+        display: grid;
+
+        grid-template-columns: max-content max-content;
+
+        column-gap: 24px;
+        row-gap: 20px;
+      }
+
+      nav a {
+        font-size: 14px;
+      }
+
+      .social-links {
+        position: absolute;
+
+        right: 0;
+        bottom: 0;
+
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+
+        gap: 10px;
+      }
+
+      .social-icons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+      }
+
+      .social-icons a {
+        width: 19px;
+        height: 19px;
+      }
+
+      .menu-logo {
+        position: fixed;
+
+        top: auto;
+        bottom: 30px;
+
+        left: 50%;
+
+        width: min(90vw, 600px);
+
+        transform: translate(-50%, 100vh);
+
+        opacity: 0;
+        visibility: hidden;
+
+        z-index: 950;
+
+        transition:
+          transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.4s ease,
+          visibility 0.4s ease;
+
+        pointer-events: none;
+      }
+
+      header.open ~ .menu-logo {
+        transform: translate(-50%, 0);
+
+        opacity: 1;
+        visibility: visible;
+      }
+    }
+
+    /* ボックス＆レコード一覧（背面） */
+    #main-canvas-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      touch-action: none;
+    }
+
+    /* 画面タイトル（PC版は中央配置） */
+    #top-brand-title {
+      position: fixed;
+      top: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 30px;
+      font-weight: 300;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+      color: #000000;
+      cursor: pointer;
+      pointer-events: auto;
+      white-space: nowrap;
+      transition: opacity 0.35s ease, transform 0.25s ease;
+    }
+
+    #top-brand-title:hover {
+      opacity: 0.72;
+      transform: translateX(-50%) translateY(1px);
+    }
+
+    #top-brand-title.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 768px), (hover: none) and (pointer: coarse) and (orientation: portrait) {
+      #top-brand-title {
+        top: 64px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      #top-brand-title:hover {
+        transform: translateX(-50%) translateY(1px);
+      }
+    }
+
+    /* 画面全体に広がる黒の半透明オーバーレイ */
+    #focus-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 20;
+    }
+
+    #focus-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 黒半透明の「上」に描画する正面ジャケット＆レコード盤専用レイヤー */
+    #focus-canvas-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* フォーカス中の送り・アクション表示UI */
+    #focus-ui {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      z-index: 30;
+    }
+
+    #focus-ui.active {
+      opacity: 1;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #focus-ui.fading-out {
+      opacity: 0;
+      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ジャケット直下のアイコン行（画面全体の中心に配置） */
+   #focus-action-row {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+    #focus-action-row button {
+      background: transparent;
+      border: none;
+      padding: 6px 8px;
+      color: rgba(255, 255, 255, 0.86);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.25s ease, color 0.25s ease, transform 0.25s ease;
+    }
+
+    #focus-action-row button:hover {
+      color: #ffffff;
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    #focus-action-row button:active {
+      transform: scale(0.94);
+    }
+
+    #focus-action-row button svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    /* ページ遷移時のなめらかなフェードレイヤー */
+    #page-transition-fade {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #page-transition-fade.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @media (max-width: 600px) {
+      #focus-action-row {
+        gap: 28px;
+      }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- =========================
+       HEADER
+  ========================= -->
+<header id="sideHeader">
+
+    <!-- HAMBURGER BUTTON -->
+
+    <button
+        class="menu-button"
+        id="menuButton"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="headerContent"
+    >
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- HEADER CONTENT -->
+
+    <div class="header-content" id="headerContent">
+
+        <!-- NAVIGATION -->
+
+        <nav>
+            <a href="index.html">HOME</a>
+            <a href="find artist.html">FIND ARTIST</a>
+            <a href="map.html">MAP</a>
+            <a href="contact.html">CONTACT</a>
+        </nav>
+
+        <!-- SOCIAL LINKS -->
+
+        <div class="social-links">
+
+        <div class="social-icons">
+
+        <!-- INSTAGRAM -->
+
+        <a
+        href="https://www.instagram.com/ash__3104/?hl=ja"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Instagram"
+        >
+        <svg viewBox="0 0 24 24">
+
+        <rect
+        x="3"
+        y="3"
+        width="18"
+        height="18"
+        rx="5"
+        />
+
+        <circle
+        cx="12"
+        cy="12"
+        r="4"
+        />
+
+        <circle
+        x="18"
+        cy="6"
+        r="1"
+        class="dot"
+        />
+
+        </svg>
+        </a>
+
+        <!-- X -->
+
+        <a
+        href="https://x.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="X"
+        >
+        <svg viewBox="0 0 24 24" class="x-logo">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+        </a>
+
+    </div>
+
+    </div>
+
+    </div>
+
+</header>
+
+
+  <!-- =========================
+       DARK OVERLAY
+  ========================= -->
+  <div
+    class="menu-overlay"
+    id="menuOverlay"
+  ></div>
+
+  <!-- =========================
+       CENTER LOGO
+  ========================= -->
+  <div class="menu-logo" id="menuLogo">
+    <img
+      src="logo.png"
+      alt="Logo"
+    >
+  </div>
+
+  <div id="main-canvas-wrap"></div>
+
+  <!-- ブランドタイトル -->
+  <button id="top-brand-title" type="button" title="視点を初期位置に戻す">Find Artist</button>
+
+  <!-- 画面全体を覆う黒半透明オーバーレイ -->
+  <div id="focus-backdrop"></div>
+
+  <!-- 正面ジャケット＆スライドするレコード盤専用レイヤー -->
+  <div id="focus-canvas-wrap"></div>
+
+  <!-- フォーカス時のオーバーレイUI -->
+  <div id="focus-ui">
+    <div id="focus-action-row">
+      <button id="focus-back-btn" type="button" aria-label="Back" title="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 14L4 9l5-5" />
+          <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+        </svg>
+      </button>
+      <button id="play-artist-btn" type="button" aria-label="Play this Artist" title="Play this Artist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="7 5 19 12 7 19 7 5" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ページ遷移フェード用オーバーレイ -->
+  <div id="page-transition-fade"></div>
+
+  <!-- =========================
+       JAVASCRIPT (HEADER)
+  ========================= -->
+  <script>
+    const header = document.getElementById("sideHeader");
+    const menuButton = document.getElementById("menuButton");
+    const menuOverlay = document.getElementById("menuOverlay");
+
+    function closeMenu() {
+      header.classList.remove("open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Open menu");
+    }
+
+    menuButton.addEventListener("click", function() {
+      const isOpen = header.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", isOpen);
+      menuButton.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+    });
+
+    menuOverlay.addEventListener("click", function() {
+      closeMenu();
+    });
+
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "Escape") {
+        closeMenu();
+      }
+    });
+
+    document.querySelectorAll(".header-content nav a").forEach(link => {
+      link.addEventListener("click", function() {
+        closeMenu();
+      });
+    });
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const HELVETICA_FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+    const DESKTOP_HEADER_WIDTH_PX = 58;
+    const MOBILE_BOX_SCALE = 1.30;
+
+    // 確定済みパラメータ
+    const CONFIG = {
+      recordsPerLane: 12,
+      size: 0.340,
+      focusSize: 0.405,
+      sleeveThickness: 0.008,
+      discPeekOffset: 0.004,
+      pocketMouthBulge: 0.005,
+      spread: 0.185,
+      x: 0.000,
+      y: 0.565,
+      z: -0.040,
+      stepZ: 0.013,
+      tilt: -0.16,
+      frontWallZ: 0.275,
+      maxFlipAngle: 0.50,
+      baseDistance: 1.98,
+      initialAzimuthDeg: -24,
+      initialPolarDeg: 73,
+      lookAtX: 0.000,
+      lookAtY: 0.515,
+      lookAtZ: -0.050,
+      discExitSpeed: 0.6,
+      boxTintColor: '#ffffff',
+      boxTintStrength: 0.47,
+      boxBrightness: 0.57,
+      boxRoughnessScale: 0.66,
+      playBtnOffsetY: 29,
+      playBtnOffsetX: 0,
+      playBtnFontSize: 21,
+      playBtnLetterSpacing: 0.02,
+      mobileDistanceScale: 1.00
+    };
+
+    const FLOOR_Y = 0.0;
+
+    const mainWrap = document.getElementById('main-canvas-wrap');
+    const focusWrap = document.getElementById('focus-canvas-wrap');
+    const transitionFadeEl = document.getElementById('page-transition-fade');
+    const topBrandTitleEl = document.getElementById('top-brand-title');
+    const focusActionRowEl = document.getElementById('focus-action-row');
+    const focusBackBtnEl = document.getElementById('focus-back-btn');
+    const playArtistBtnEl = document.getElementById('play-artist-btn');
+
+    function getViewportSize() {
+      return {
+        width: window.innerWidth,
+        height: window.innerHeight
+      };
+    }
+
+    function isMobileViewport() {
+      const { width, height } = getViewportSize();
+      const coarsePortrait = window.matchMedia('(hover: none) and (pointer: coarse)').matches && height >= width;
+      return width <= 768 || coarsePortrait;
+    }
+
+    function getHorizontalCenterOffsetPx() {
+      return isMobileViewport() ? 0 : DESKTOP_HEADER_WIDTH_PX * 0.5;
+    }
+
+    function getActiveBoxScale() {
+      return isMobileViewport() ? MOBILE_BOX_SCALE : 1.0;
+    }
+
+    const vp = getViewportSize();
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xffffff);
+
+    const camera = new THREE.PerspectiveCamera(
+      35,
+      vp.width / vp.height,
+      0.01,
+      100
+    );
+
+    const target = new THREE.Vector3(CONFIG.lookAtX, CONFIG.lookAtY, CONFIG.lookAtZ);
+    const minAzimuth = THREE.MathUtils.degToRad(-180);
+    const maxAzimuth = THREE.MathUtils.degToRad(180);
+    const minPolar = THREE.MathUtils.degToRad(15);
+
+    let azimuth = THREE.MathUtils.degToRad(CONFIG.initialAzimuthDeg);
+    let polar = THREE.MathUtils.degToRad(CONFIG.initialPolarDeg);
+
+    function getResponsiveDistance() {
+      const aspect = Math.max(0.35, camera.aspect || 1);
+      const refAspect = 1.35;
+      let dist = CONFIG.baseDistance;
+      if (aspect < refAspect) {
+        const ratio = refAspect / aspect;
+        const zoomOutMultiplier = 1.0 + Math.pow(ratio - 1.0, 0.85) * 0.65;
+        dist = CONFIG.baseDistance * THREE.MathUtils.clamp(zoomOutMultiplier, 1.0, 2.35);
+      }
+      if (isMobileViewport()) {
+        dist *= Math.max(0.4, CONFIG.mobileDistanceScale);
+      }
+      return dist;
+    }
+
+    function getMaxPolarAngle(currentDistance) {
+      const minCamY = FLOOR_Y + 0.04;
+      const cosLimit = THREE.MathUtils.clamp((minCamY - target.y) / currentDistance, -0.99, 0.99);
+      const floorLimitPolar = Math.acos(cosLimit);
+      return Math.max(minPolar + 0.05, Math.min(Math.PI * 0.49, floorLimitPolar));
+    }
+
+    function applyCameraViewOffset() {
+      const { width, height } = getViewportSize();
+      const offsetPx = getHorizontalCenterOffsetPx();
+      if (offsetPx !== 0 && width > 0 && height > 0) {
+        camera.setViewOffset(width, height, -offsetPx, 0, width, height);
+      } else {
+        camera.clearViewOffset();
+      }
+    }
+
+    function updateCameraTransform() {
+      const boxScale = getActiveBoxScale();
+      target.set(
+        CONFIG.lookAtX * boxScale,
+        CONFIG.lookAtY * boxScale,
+        CONFIG.lookAtZ * boxScale
+      );
+      const currentDistance = getResponsiveDistance();
+      const clampedMaxPolar = getMaxPolarAngle(currentDistance);
+      azimuth = THREE.MathUtils.clamp(azimuth, minAzimuth, maxAzimuth);
+      polar = THREE.MathUtils.clamp(polar, minPolar, clampedMaxPolar);
+
+      camera.position.set(
+        target.x + currentDistance * Math.sin(polar) * Math.sin(azimuth),
+        target.y + currentDistance * Math.cos(polar),
+        target.z + currentDistance * Math.sin(polar) * Math.cos(azimuth)
+      );
+      applyCameraViewOffset();
+      camera.lookAt(target);
+    }
+
+    const boxAssemblyRoot = new THREE.Group();
+    scene.add(boxAssemblyRoot);
+
+    const recordsRoot = new THREE.Group();
+    boxAssemblyRoot.add(recordsRoot);
+
+    let boxModelRef = null;
+
+    function applyBoxScale() {
+      const s = getActiveBoxScale();
+      boxAssemblyRoot.scale.setScalar(s);
+      if (boxModelRef) {
+        boxModelRef.scale.setScalar(s);
+      }
+      updateCameraTransform();
+    }
+
+    applyBoxScale();
+
+    topBrandTitleEl.addEventListener('click', () => {
+      azimuth = THREE.MathUtils.degToRad(CONFIG.initialAzimuthDeg);
+      polar = THREE.MathUtils.degToRad(CONFIG.initialPolarDeg);
+      updateCameraTransform();
+    });
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(vp.width, vp.height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    mainWrap.appendChild(renderer.domElement);
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.55;
+    roomEnv.dispose();
+
+    const focusScene = new THREE.Scene();
+    focusScene.environment = envRT.texture;
+    focusScene.environmentIntensity = 0.65;
+
+    const focusRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    focusRenderer.setSize(vp.width, vp.height);
+    focusRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    focusRenderer.setClearColor(0x000000, 0);
+    focusRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    focusRenderer.toneMappingExposure = 1.05;
+    focusWrap.appendChild(focusRenderer.domElement);
+
+    function addLightsToScene(targetScene) {
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0xefe9e0, 1.75);
+      hemiLight.position.set(0, 5, 0);
+      targetScene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.55);
+      dirLight.position.set(1.8, 4.2, 3.2);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.set(1024, 1024);
+      dirLight.shadow.bias = -0.0004;
+      dirLight.shadow.normalBias = 0.02;
+      targetScene.add(dirLight);
+
+      const rimLight = new THREE.DirectionalLight(0xffffff, 0.95);
+      rimLight.position.set(-2.6, 3.0, 2.8);
+      targetScene.add(rimLight);
+    }
+
+    addLightsToScene(scene);
+    addLightsToScene(focusScene);
+
+    function extractPhotoBaseName(imageUrl) {
+      if (!imageUrl) return '';
+      const cleanPath = String(imageUrl).split('?')[0].split('#')[0];
+      const fileName = cleanPath.split('/').pop() || '';
+      const lastDot = fileName.lastIndexOf('.');
+      return lastDot > 0 ? fileName.slice(0, lastDot) : fileName;
+    }
+
+    function splitTrackLabel(trackTitle) {
+      const trimmed = String(trackTitle || 'TRACK 01').trim();
+      const spaceIdx = trimmed.indexOf(' ');
+      if (spaceIdx > 0) {
+        return [trimmed.slice(0, spaceIdx), trimmed.slice(spaceIdx + 1).trim()];
+      }
+      return [trimmed, ''];
+    }
+
+    function createRealisticVinylTextures(labelText = 'TRACK 01', isPhotoName = false) {
+      const size = 2048;
+      const cx = size / 2;
+      const cy = size / 2;
+      const maxR = size / 2;
+
+      const colorCanvas = document.createElement('canvas');
+      colorCanvas.width = size;
+      colorCanvas.height = size;
+      const ctx = colorCanvas.getContext('2d');
+
+      ctx.fillStyle = '#0d0d0e';
+      ctx.beginPath();
+      ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
+      ctx.fill();
+
+      const rimGrad = ctx.createRadialGradient(cx, cy, maxR * 0.975, cx, cy, maxR);
+      rimGrad.addColorStop(0, '#141416');
+      rimGrad.addColorStop(0.5, '#2c2c30');
+      rimGrad.addColorStop(1, '#080808');
+      ctx.fillStyle = rimGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
+      ctx.fill();
+
+      const labelR = maxR * 0.34;
+      const runoutR = maxR * 0.43;
+      const grooveStartR = maxR * 0.45;
+      const grooveEndR = maxR * 0.965;
+      const trackGaps = [0.58, 0.72, 0.85];
+
+      for (let r = grooveStartR; r < grooveEndR; r += 1.6) {
+        const ratio = r / maxR;
+        const isGap = trackGaps.some((g) => Math.abs(ratio - g) < 0.008);
+
+        if (isGap) {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.015)';
+          ctx.lineWidth = 1.8;
+        } else {
+          const wave = Math.sin(r * 0.35) * 0.5 + 0.5;
+          const alpha = 0.02 + wave * 0.045;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.0;
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let a = 0; a < Math.PI * 6; a += 0.05) {
+        const sr = runoutR - (a / (Math.PI * 6)) * (runoutR - labelR * 1.06);
+        const x = cx + Math.cos(a) * sr;
+        const y = cy + Math.sin(a) * sr;
+        if (a === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      const sheen = ctx.createConicGradient(-0.6, cx, cy);
+      sheen.addColorStop(0.00, 'rgba(255, 255, 255, 0.00)');
+      sheen.addColorStop(0.07, 'rgba(255, 255, 255, 0.14)');
+      sheen.addColorStop(0.11, 'rgba(255, 255, 255, 0.22)');
+      sheen.addColorStop(0.15, 'rgba(255, 255, 255, 0.14)');
+      sheen.addColorStop(0.23, 'rgba(255, 255, 255, 0.00)');
+      sheen.addColorStop(0.50, 'rgba(255, 255, 255, 0.00)');
+      sheen.addColorStop(0.57, 'rgba(255, 255, 255, 0.14)');
+      sheen.addColorStop(0.61, 'rgba(255, 255, 255, 0.22)');
+      sheen.addColorStop(0.65, 'rgba(255, 255, 255, 0.14)');
+      sheen.addColorStop(0.73, 'rgba(255, 255, 255, 0.00)');
+      sheen.addColorStop(1.00, 'rgba(255, 255, 255, 0.00)');
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, grooveEndR, 0, Math.PI * 2);
+      ctx.arc(cx, cy, labelR, 0, Math.PI * 2, true);
+      ctx.fillStyle = sheen;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(cx, cy, labelR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#0d0d0e';
+      ctx.textBaseline = 'middle';
+
+      if (isPhotoName) {
+        const cleanLabel = String(labelText || '').trim();
+        ctx.textAlign = 'center';
+        const maxWidth = labelR * 1.48;
+        let fontSize = Math.round(labelR * 0.34);
+        ctx.font = `300 ${fontSize}px ${HELVETICA_FONT}`;
+        while (fontSize > 24 && ctx.measureText(cleanLabel).width > maxWidth) {
+          fontSize -= 2;
+          ctx.font = `300 ${fontSize}px ${HELVETICA_FONT}`;
+        }
+        ctx.fillText(cleanLabel, 0, 0);
+      } else {
+        const [lineTop, lineBottom] = splitTrackLabel(labelText);
+        ctx.textAlign = 'left';
+        const textX = -labelR * 0.56;
+        const topFontSize = Math.round(labelR * 0.24);
+        const bottomFontSize = Math.round(labelR * 0.36);
+        const lineGap = Math.round(labelR * 0.05);
+
+        ctx.font = `300 ${topFontSize}px ${HELVETICA_FONT}`;
+        ctx.fillText(lineTop, textX, -bottomFontSize * 0.42 - lineGap);
+
+        if (lineBottom) {
+          ctx.font = `300 ${bottomFontSize}px ${HELVETICA_FONT}`;
+          ctx.fillText(lineBottom, textX, topFontSize * 0.55 + lineGap);
+        }
+      }
+      ctx.restore();
+
+      const colorTexture = new THREE.CanvasTexture(colorCanvas);
+      colorTexture.colorSpace = THREE.SRGBColorSpace;
+      colorTexture.anisotropy = 16;
+
+      const bumpCanvas = document.createElement('canvas');
+      bumpCanvas.width = 1024;
+      bumpCanvas.height = 1024;
+      const bCtx = bumpCanvas.getContext('2d');
+      bCtx.fillStyle = '#808080';
+      bCtx.fillRect(0, 0, 1024, 1024);
+
+      for (let r = 180; r < 495; r += 2) {
+        bCtx.strokeStyle = r % 4 === 0 ? '#b0b0b0' : '#505050';
+        bCtx.lineWidth = 1;
+        bCtx.beginPath();
+        bCtx.arc(512, 512, r, 0, Math.PI * 2);
+        bCtx.stroke();
+      }
+      bCtx.fillStyle = '#858585';
+      bCtx.beginPath();
+      bCtx.arc(512, 512, 512 * 0.34, 0, Math.PI * 2);
+      bCtx.fill();
+
+      const bumpTexture = new THREE.CanvasTexture(bumpCanvas);
+      bumpTexture.anisotropy = 8;
+
+      return { colorTexture, bumpTexture };
+    }
+
+    function createETypeSleeveBumpTexture() {
+      const size = 512;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#787878';
+      ctx.fillRect(0, 0, size, size);
+
+      const ringGrad = ctx.createRadialGradient(size * 0.5, size * 0.5, size * 0.08, size * 0.5, size * 0.5, size * 0.48);
+      ringGrad.addColorStop(0.0, '#9a9a9a');
+      ringGrad.addColorStop(0.75, '#8f8f8f');
+      ringGrad.addColorStop(0.92, '#7d7d7d');
+      ringGrad.addColorStop(1.0, '#6e6e6e');
+      ctx.fillStyle = ringGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      const foldHeight = Math.round(size * 0.032);
+      ctx.fillStyle = '#8b8b8b';
+      ctx.fillRect(0, 0, size, foldHeight);
+      ctx.fillRect(0, size - foldHeight, size, foldHeight);
+
+      ctx.fillStyle = '#626262';
+      ctx.fillRect(0, 0, Math.round(size * 0.014), size);
+
+      const bumpTex = new THREE.CanvasTexture(canvas);
+      bumpTex.anisotropy = 4;
+      return bumpTex;
+    }
+
+    const eTypeSleeveBumpTex = createETypeSleeveBumpTexture();
+
+    function createPlaceholderSleeveTexture(title, subtitle, bgColor, accentColor) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, 512, 512);
+
+      const subtleRing = ctx.createRadialGradient(256, 256, 90, 256, 256, 245);
+      subtleRing.addColorStop(0.0, 'rgba(255,255,255,0.03)');
+      subtleRing.addColorStop(0.86, 'rgba(255,255,255,0.04)');
+      subtleRing.addColorStop(0.95, 'rgba(0,0,0,0.12)');
+      subtleRing.addColorStop(1.0, 'rgba(0,0,0,0.0)');
+      ctx.fillStyle = subtleRing;
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      ctx.arc(256, 220, 125, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.arc(256, 220, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `300 28px ${HELVETICA_FONT}`;
+      ctx.fillText(title, 36, 425);
+      ctx.font = `300 18px ${HELVETICA_FONT}`;
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.fillText(subtitle, 36, 458);
+
+      const rightEdgeGrad = ctx.createLinearGradient(504, 0, 512, 0);
+      rightEdgeGrad.addColorStop(0, 'rgba(255,255,255,0)');
+      rightEdgeGrad.addColorStop(1, 'rgba(255,255,255,0.16)');
+      ctx.fillStyle = rightEdgeGrad;
+      ctx.fillRect(504, 0, 8, 512);
+
+      const spineGrad = ctx.createLinearGradient(0, 0, 12, 0);
+      spineGrad.addColorStop(0, 'rgba(0,0,0,0.28)');
+      spineGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = spineGrad;
+      ctx.fillRect(0, 0, 12, 512);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const sleeveTextureLoader = new THREE.TextureLoader();
+
+    function loadSleeveTexture(imageUrl, fallbackTitle, fallbackSub, fallbackBg, fallbackAccent) {
+      const fallbackTex = createPlaceholderSleeveTexture(
+        fallbackTitle,
+        fallbackSub,
+        fallbackBg,
+        fallbackAccent
+      );
+      if (!imageUrl) return fallbackTex;
+
+      const tex = sleeveTextureLoader.load(
+        imageUrl,
+        (loaded) => {
+          loaded.colorSpace = THREE.SRGBColorSpace;
+          loaded.anisotropy = 16;
+          loaded.needsUpdate = true;
+        },
+        undefined,
+        () => {
+          console.warn(`ジャケット画像の読み込みに失敗したため代替表示を使用します: ${imageUrl}`);
+        }
+      );
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 16;
+      return tex;
+    }
+
+    const palette = [
+      ['TRACK 01', 'SIDE A - SAMPLE', '#1f2937', '#f97316', null],
+      ['TRACK 02', 'DEEP GROOVE', '#7c2d12', '#fbbf24', null],
+      ['TRACK 03', 'NIGHT SESSION', '#1e3a8a', '#38bdf8', null],
+      ['TRACK 04', 'DUB PLATE', '#14532d', '#4ade80', null],
+      ['TRACK 05', 'ANALOG TAPE', '#4c1d95', '#c084fc', null],
+      ['TRACK 06', 'CLUB MIX', '#831843', '#f472b6', null],
+      ['TRACK 07', 'MORNING LIGHT', '#78350f', '#fb923c', null],
+      ['TRACK 08', 'BONUS CUT', '#0f172a', '#94a3b8', null],
+      ['TRACK 09', 'SUB BASS', '#1e293b', '#2dd4bf', null],
+      ['TRACK 10', 'WARM VINYL', '#451a03', '#f59e0b', null],
+      ['TRACK 11', 'LATE HOURS', '#172554', '#60a5fa', null],
+      ['TRACK 12', 'LYMPH', '#052e16', '#34d399', 'artist-lymph/lymph.JPG'],
+    ];
+
+    const sharedInnerVinylMat = new THREE.MeshStandardMaterial({
+      color: 0x0b0b0d,
+      roughness: 0.26,
+      metalness: 0.22
+    });
+    const sharedInnerLabelMat = new THREE.MeshStandardMaterial({
+      color: 0xf7f6f2,
+      roughness: 0.72
+    });
+    const sharedBoardEdgeMat = new THREE.MeshStandardMaterial({
+      color: 0xebe8e1,
+      roughness: 0.85
+    });
+    const sharedPocketDarkMat = new THREE.MeshStandardMaterial({
+      color: 0x1b1a18,
+      roughness: 0.95
+    });
+
+    const unitPlaneGeo = new THREE.PlaneGeometry(1, 1);
+    const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
+    const unitDiscGeo = new THREE.CylinderGeometry(0.478, 0.478, 1.0, 64);
+    unitDiscGeo.rotateX(Math.PI / 2);
+    const unitLabelGeo = new THREE.CylinderGeometry(0.162, 0.162, 1.04, 36);
+    unitLabelGeo.rotateX(Math.PI / 2);
+
+    function createBulgingBoardGeometry(dirSign) {
+      const geo = new THREE.PlaneGeometry(1, 1, 24, 16);
+      const posAttr = geo.attributes.position;
+      const baseZ = new Float32Array(posAttr.count);
+
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i);
+        const y = posAttr.getY(i);
+
+        const uRight = THREE.MathUtils.clamp((x + 0.35) / 0.85, 0, 1);
+        const rightCurve = Math.pow(uRight, 1.55);
+        const verticalArch = Math.cos(y * Math.PI * 0.85);
+        const bulgeFactor = rightCurve * Math.max(0.15, verticalArch);
+
+        posAttr.setZ(i, dirSign * bulgeFactor);
+        baseZ[i] = dirSign * bulgeFactor;
+      }
+
+      geo.userData.baseZ = baseZ;
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function applyBoardBulgeScale(geo, bulgeAmount) {
+      const posAttr = geo.attributes.position;
+      const baseZ = geo.userData.baseZ;
+      if (!posAttr || !baseZ) return;
+      for (let i = 0; i < posAttr.count; i++) {
+        posAttr.setZ(i, baseZ[i] * bulgeAmount);
+      }
+      posAttr.needsUpdate = true;
+      geo.computeVertexNormals();
+    }
+
+    function createETypeSleeveAssembly(texture, initialThickness, initialPeek, initialBulge) {
+      const assembly = new THREE.Group();
+
+      const frontMat = new THREE.MeshStandardMaterial({
+        map: texture,
+        bumpMap: eTypeSleeveBumpTex,
+        bumpScale: 0.0025,
+        roughness: 0.62,
+        metalness: 0.02,
+        side: THREE.DoubleSide
+      });
+
+      const backMat = new THREE.MeshStandardMaterial({
+        color: 0xf4f2ed,
+        bumpMap: eTypeSleeveBumpTex,
+        bumpScale: 0.002,
+        roughness: 0.78,
+        side: THREE.DoubleSide
+      });
+
+      const frontBoardGeo = createBulgingBoardGeometry(1);
+      const backBoardGeo = createBulgingBoardGeometry(-1);
+
+      const frontBoard = new THREE.Mesh(frontBoardGeo, frontMat);
+      frontBoard.castShadow = true;
+      frontBoard.receiveShadow = true;
+
+      const backBoard = new THREE.Mesh(backBoardGeo, backMat);
+      backBoard.castShadow = true;
+      backBoard.receiveShadow = true;
+
+      const spineWall = new THREE.Mesh(unitBoxGeo, [
+        sharedPocketDarkMat,
+        frontMat,
+        sharedBoardEdgeMat,
+        sharedBoardEdgeMat,
+        sharedBoardEdgeMat,
+        sharedBoardEdgeMat
+      ]);
+
+      const topFold = new THREE.Mesh(unitBoxGeo, [
+        sharedBoardEdgeMat,
+        sharedBoardEdgeMat,
+        sharedBoardEdgeMat,
+        sharedPocketDarkMat,
+        sharedBoardEdgeMat,
+        sharedBoardEdgeMat
+      ]);
+      const bottomFold = new THREE.Mesh(unitBoxGeo, [
+        sharedBoardEdgeMat,
+        sharedBoardEdgeMat,
+        sharedBoardEdgeMat,
+        sharedPocketDarkMat,
+        sharedBoardEdgeMat,
+        sharedBoardEdgeMat
+      ]);
+
+      const innerShadowCore = new THREE.Mesh(unitPlaneGeo, sharedPocketDarkMat);
+
+      const innerDiscGroup = new THREE.Group();
+      const innerDisc = new THREE.Mesh(unitDiscGeo, sharedInnerVinylMat);
+      const innerLabel = new THREE.Mesh(unitLabelGeo, sharedInnerLabelMat);
+      innerDiscGroup.add(innerDisc, innerLabel);
+
+      assembly.add(
+        backBoard,
+        frontBoard,
+        spineWall,
+        topFold,
+        bottomFold,
+        innerShadowCore,
+        innerDiscGroup
+      );
+
+      assembly.userData = {
+        frontBoard,
+        backBoard,
+        frontBoardGeo,
+        backBoardGeo,
+        spineWall,
+        topFold,
+        bottomFold,
+        innerShadowCore,
+        innerDiscGroup,
+        frontMat,
+        backMat
+      };
+
+      updateETypeSleeveDimensions(assembly, initialThickness, initialPeek, initialBulge);
+      return assembly;
+    }
+
+    function updateETypeSleeveDimensions(assembly, totalThickness, peekOffset, mouthBulge) {
+      const d = assembly.userData;
+      if (!d || !d.frontBoard) return;
+
+      const t = THREE.MathUtils.clamp(totalThickness, 0.006, 0.08);
+      const boardThick = Math.max(0.0014, t * 0.22);
+      const cavityDepth = Math.max(0.002, t - boardThick * 2);
+      const halfCenterZ = (cavityDepth + boardThick) * 0.5;
+      const bulge = THREE.MathUtils.clamp(mouthBulge ?? CONFIG.pocketMouthBulge, 0, 0.06);
+
+      applyBoardBulgeScale(d.frontBoardGeo, bulge);
+      applyBoardBulgeScale(d.backBoardGeo, bulge);
+
+      d.frontBoard.scale.set(1.0, 1.0, 1.0);
+      d.frontBoard.position.set(0, 0, halfCenterZ);
+
+      d.backBoard.scale.set(1.0, 1.0, 1.0);
+      d.backBoard.position.set(0, 0, -halfCenterZ);
+
+      const spineWidth = Math.max(0.004, t * 0.45);
+      d.spineWall.scale.set(spineWidth, 1.0, cavityDepth);
+      d.spineWall.position.set(-0.5 + spineWidth * 0.5, 0, 0);
+
+      const foldHeight = Math.max(0.004, t * 0.45);
+      d.topFold.scale.set(1.0 - spineWidth, foldHeight, cavityDepth);
+      d.topFold.position.set(spineWidth * 0.5, 0.5 - foldHeight * 0.5, 0);
+
+      d.bottomFold.scale.set(1.0 - spineWidth, foldHeight, cavityDepth);
+      d.bottomFold.position.set(spineWidth * 0.5, -0.5 + foldHeight * 0.5, 0);
+
+      d.innerShadowCore.scale.set(0.94, 0.96, 1);
+      d.innerShadowCore.position.set(-0.02, 0, -cavityDepth * 0.35);
+
+      const discThick = Math.max(0.0012, cavityDepth * 0.58);
+      const safePeek = THREE.MathUtils.clamp(peekOffset, -0.02, 0.12);
+      d.innerDiscGroup.scale.set(1, 1, discThick);
+      d.innerDiscGroup.position.set(0.022 + safePeek, 0, 0);
+    }
+
+    function createRecordItem(index, laneIndex, texture, title, trackTitle, discLabelText, isPhotoName) {
+      const pivot = new THREE.Group();
+      const baseSize = 1.0;
+
+      const sleeveAssembly = createETypeSleeveAssembly(
+        texture,
+        CONFIG.sleeveThickness,
+        CONFIG.discPeekOffset,
+        CONFIG.pocketMouthBulge
+      );
+      sleeveAssembly.position.y = baseSize / 2;
+
+      pivot.add(sleeveAssembly);
+      pivot.scale.setScalar(CONFIG.size);
+      pivot.userData = {
+        index,
+        laneIndex,
+        title,
+        trackTitle,
+        discLabelText,
+        isPhotoName,
+        texture,
+        sleeveAssembly,
+        flipProgress: 0
+      };
+      return pivot;
+    }
+
+    const lanes = [[], []];
+    const allRecords = [];
+
+    const laneNames = ['左列', '右列'];
+    for (let laneIdx = 0; laneIdx < 2; laneIdx++) {
+      for (let i = 0; i < CONFIG.recordsPerLane; i++) {
+        const [title, sub, bg, acc, imageUrl] = palette[(i + laneIdx * 3) % palette.length];
+        const tex = loadSleeveTexture(imageUrl, title, sub, bg, acc);
+        const photoBaseName = extractPhotoBaseName(imageUrl);
+        const isPhotoName = Boolean(photoBaseName);
+        const discLabelText = isPhotoName ? photoBaseName : title;
+        const rec = createRecordItem(
+          i,
+          laneIdx,
+          tex,
+          `${laneNames[laneIdx]} #${i + 1} — ${title}`,
+          title,
+          discLabelText,
+          isPhotoName
+        );
+        lanes[laneIdx].push(rec);
+        allRecords.push(rec);
+        recordsRoot.add(rec);
+      }
+    }
+
+    const focusSleeveAssembly = createETypeSleeveAssembly(
+      lanes[0][0].userData.texture,
+      Math.max(0.022, CONFIG.sleeveThickness * 1.15),
+      CONFIG.discPeekOffset,
+      CONFIG.pocketMouthBulge
+    );
+    focusSleeveAssembly.visible = false;
+    focusScene.add(focusSleeveAssembly);
+
+    const initialDiscTex = createRealisticVinylTextures('TRACK 01', false);
+    const exitDiscPivot = new THREE.Group();
+    const exitDiscGeo = new THREE.CylinderGeometry(0.478, 0.478, 0.008, 96);
+    exitDiscGeo.rotateX(Math.PI / 2);
+    const exitDiscMat = new THREE.MeshStandardMaterial({
+      map: initialDiscTex.colorTexture,
+      bumpMap: initialDiscTex.bumpTexture,
+      bumpScale: 0.004,
+      roughness: 0.28,
+      metalness: 0.18
+    });
+    const exitDiscMesh = new THREE.Mesh(exitDiscGeo, exitDiscMat);
+    exitDiscPivot.add(exitDiscMesh);
+    exitDiscPivot.visible = false;
+    focusScene.add(exitDiscPivot);
+
+    function applyTrackToExitDisc(record) {
+      const labelText = record?.userData?.discLabelText || record?.userData?.trackTitle || 'TRACK 01';
+      const isPhotoName = Boolean(record?.userData?.isPhotoName);
+      const prevMap = exitDiscMat.map;
+      const prevBump = exitDiscMat.bumpMap;
+      const nextTex = createRealisticVinylTextures(labelText, isPhotoName);
+      exitDiscMat.map = nextTex.colorTexture;
+      exitDiscMat.bumpMap = nextTex.bumpTexture;
+      exitDiscMat.needsUpdate = true;
+      if (prevMap) prevMap.dispose();
+      if (prevBump) prevBump.dispose();
+    }
+
+    let discExitState = 'IDLE';
+    let discSlideProgress = 0;
+    let isNavigatingToSample = false;
+
+    function navigateToSamplePage(record) {
+      if (isNavigatingToSample) return;
+      isNavigatingToSample = true;
+      topBrandTitleEl.classList.add('hidden');
+      const trackParam = record?.userData?.trackTitle
+        ? `?track=${encodeURIComponent(record.userData.trackTitle)}`
+        : '';
+      const targetUrl = `./artist.html${trackParam}`;
+      setTimeout(() => {
+        window.location.href = targetUrl;
+      }, 280);
+    }
+
+    function resetExitDisc() {
+      discExitState = 'IDLE';
+      discSlideProgress = 0;
+      exitDiscPivot.visible = false;
+      exitDiscMesh.rotation.z = 0;
+      if (focusSleeveAssembly.userData.innerDiscGroup) {
+        focusSleeveAssembly.userData.innerDiscGroup.visible = true;
+      }
+      focusUiEl.classList.remove('fading-out');
+      transitionFadeEl.classList.remove('active');
+    }
+
+    function triggerRightDiscExit() {
+      if (!focusedRecord || isNavigatingToSample || discExitState === 'SLIDING_RIGHT') return;
+      applyTrackToExitDisc(focusedRecord);
+      if (focusSleeveAssembly.userData.innerDiscGroup) {
+        focusSleeveAssembly.userData.innerDiscGroup.visible = false;
+      }
+      discExitState = 'SLIDING_RIGHT';
+      discSlideProgress = 0;
+      exitDiscMesh.rotation.z = 0;
+      exitDiscPivot.visible = true;
+      focusUiEl.classList.add('fading-out');
+    }
+
+    const tintTargetColor = new THREE.Color();
+    const blendedBoxColor = new THREE.Color();
+
+    function applyBoxColorTint(model) {
+      if (!model) return;
+      const strength = THREE.MathUtils.clamp(CONFIG.boxTintStrength, 0, 1);
+      const brightness = THREE.MathUtils.clamp(CONFIG.boxBrightness, 0.1, 3.0);
+      const roughnessScale = THREE.MathUtils.clamp(CONFIG.boxRoughnessScale, 0.05, 3.0);
+      tintTargetColor.set(CONFIG.boxTintColor);
+
+      model.traverse((child) => {
+        if (!child.isMesh || !child.material) return;
+        const materials = Array.isArray(child.material) ? child.material : [child.material];
+        materials.forEach((mat) => {
+          if (mat.color) {
+            if (!mat.userData._origColor) {
+              mat.userData._origColor = mat.color.clone();
+            }
+            const multiplied = mat.userData._origColor.clone().multiply(tintTargetColor);
+            blendedBoxColor
+              .copy(mat.userData._origColor)
+              .lerp(multiplied, strength)
+              .multiplyScalar(brightness);
+            mat.color.copy(blendedBoxColor);
+          }
+          if (typeof mat.roughness === 'number') {
+            if (mat.userData._origRoughness === undefined) {
+              mat.userData._origRoughness = mat.roughness;
+            }
+            mat.roughness = THREE.MathUtils.clamp(mat.userData._origRoughness * roughnessScale, 0.04, 1.0);
+          }
+          mat.needsUpdate = true;
+        });
+      });
+    }
+
+    const loader = new GLTFLoader();
+    loader.load(
+      './record-box.glb',
+      (gltf) => {
+        const boxModel = gltf.scene;
+        boxModelRef = boxModel;
+        boxModel.position.set(0, 0, 0);
+        boxModel.rotation.set(0, 0, 0);
+        boxModel.scale.setScalar(getActiveBoxScale());
+        boxModel.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+            if (Array.isArray(child.material)) {
+              child.material = child.material.map((m) => m.clone());
+            } else if (child.material) {
+              child.material = child.material.clone();
+            }
+          }
+        });
+        applyBoxColorTint(boxModel);
+        scene.add(boxModel);
+      },
+      undefined,
+      (err) => {
+        console.warn('record-box.glb の読み込みに失敗しました:', err);
+      }
+    );
+
+    let focusedRecord = null;
+    let focusAnimProgress = 0;
+    const focusStartPos = new THREE.Vector3();
+    const focusStartQuat = new THREE.Quaternion();
+    const focusStartScale = new THREE.Vector3();
+    const focusTargetPos = new THREE.Vector3();
+    const focusTargetQuat = new THREE.Quaternion();
+
+    const backdropEl = document.getElementById('focus-backdrop');
+    const focusUiEl = document.getElementById('focus-ui');
+
+    function getFocusDistance() {
+      const aspect = Math.max(0.35, camera.aspect || 1);
+      if (aspect < 1.0) {
+        return THREE.MathUtils.clamp(0.76 / aspect, 0.76, 1.62);
+      }
+      return 0.76;
+    }
+
+    function getUnifiedFocusScale() {
+      const fovRad = THREE.MathUtils.degToRad(camera.fov);
+      const focusDist = getFocusDistance();
+      const visibleHeight = 2 * Math.tan(fovRad * 0.5) * focusDist;
+      const visibleWidth = visibleHeight * (camera.aspect || 1);
+      const maxByWidth = visibleWidth * 0.76;
+      const maxByHeight = visibleHeight * 0.60;
+      const desiredSize = Math.max(CONFIG.size, CONFIG.focusSize);
+      return Math.min(desiredSize, maxByWidth, maxByHeight);
+    }
+
+  function updateFocusActionRowStyleAndPosition(unifiedScale) {
+  const fovRad = THREE.MathUtils.degToRad(camera.fov);
+  const focusDist = getFocusDistance();
+  const visibleHeight = 2 * Math.tan(fovRad * 0.5) * focusDist;
+  const { width: viewportWidth, height: viewportHeight } = getViewportSize();
+
+  const halfSleeveWorldY = unifiedScale * 0.5;
+  const sleeveHalfHeightPx = (halfSleeveWorldY / visibleHeight) * viewportHeight;
+
+  const centerY = viewportHeight * 0.5;
+  const btnTopPx = THREE.MathUtils.clamp(
+    centerY + sleeveHalfHeightPx + CONFIG.playBtnOffsetY,
+    24,
+    viewportHeight - 56
+  );
+
+  const visualCenterX = viewportWidth * 0.5 + getHorizontalCenterOffsetPx();
+  const btnLeftPx = visualCenterX + CONFIG.playBtnOffsetX;
+
+  focusActionRowEl.style.top = `${Math.round(btnTopPx)}px`;
+  focusActionRowEl.style.left = `${Math.round(btnLeftPx)}px`;
+}
+
+    updateFocusActionRowStyleAndPosition(getUnifiedFocusScale());
+
+    function computeFocusTargetTransform(outPos, outQuat) {
+      const forward = new THREE.Vector3();
+      camera.getWorldDirection(forward);
+      const focusDist = getFocusDistance();
+
+      outPos.copy(camera.position).addScaledVector(forward, focusDist);
+      outQuat.copy(camera.quaternion);
+    }
+
+    function openFocus(record) {
+      if (!record || isNavigatingToSample) return;
+      resetExitDisc();
+      focusedRecord = record;
+      focusAnimProgress = 0;
+      applyTrackToExitDisc(record);
+
+      record.updateWorldMatrix(true, true);
+      const innerAssembly = record.userData.sleeveAssembly || record.children[0];
+      innerAssembly.getWorldPosition(focusStartPos);
+      innerAssembly.getWorldQuaternion(focusStartQuat);
+      focusStartScale.setScalar(CONFIG.size * getActiveBoxScale());
+
+      focusSleeveAssembly.userData.frontMat.map = record.userData.texture;
+      focusSleeveAssembly.userData.frontMat.needsUpdate = true;
+      updateETypeSleeveDimensions(
+        focusSleeveAssembly,
+        Math.max(0.022, CONFIG.sleeveThickness * 1.15),
+        CONFIG.discPeekOffset,
+        CONFIG.pocketMouthBulge
+      );
+      updateFocusActionRowStyleAndPosition(getUnifiedFocusScale());
+
+      focusSleeveAssembly.position.copy(focusStartPos);
+      focusSleeveAssembly.quaternion.copy(focusStartQuat);
+      focusSleeveAssembly.scale.copy(focusStartScale);
+      focusSleeveAssembly.visible = true;
+
+      backdropEl.classList.add('active');
+      focusUiEl.classList.add('active');
+      topBrandTitleEl.classList.add('hidden');
+    }
+
+    function closeFocus() {
+      if (!focusedRecord || isNavigatingToSample) return;
+      resetExitDisc();
+      focusedRecord.updateWorldMatrix(true, true);
+      const innerAssembly = focusedRecord.userData.sleeveAssembly || focusedRecord.children[0];
+      innerAssembly.getWorldPosition(focusStartPos);
+      innerAssembly.getWorldQuaternion(focusStartQuat);
+
+      focusedRecord = null;
+      backdropEl.classList.remove('active');
+      focusUiEl.classList.remove('active');
+      topBrandTitleEl.classList.remove('hidden');
+    }
+
+    function stepFocusedRecord(dir) {
+      if (!focusedRecord || isNavigatingToSample) return;
+      const laneIdx = focusedRecord.userData.laneIndex;
+      const nextIdx = THREE.MathUtils.clamp(
+        focusedRecord.userData.index + dir,
+        0,
+        lanes[laneIdx].length - 1
+      );
+      if (nextIdx !== focusedRecord.userData.index) {
+        openFocus(lanes[laneIdx][nextIdx]);
+      }
+    }
+
+    focusBackBtnEl.addEventListener('click', closeFocus);
+    backdropEl.addEventListener('click', closeFocus);
+    playArtistBtnEl.addEventListener('click', triggerRightDiscExit);
+
+    window.addEventListener('keydown', (e) => {
+      if (!focusedRecord) return;
+      if (e.key === 'Escape') closeFocus();
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') stepFocusedRecord(-1);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') stepFocusedRecord(1);
+    });
+
+    let activeLane = 0;
+    let flipCursor = [0, 0];
+
+    function setActiveLane(laneIdx) {
+      if (activeLane === laneIdx) return;
+      activeLane = laneIdx;
+    }
+
+    function stepFlip(delta, targetLane = activeLane) {
+      const maxIdx = lanes[targetLane].length;
+      flipCursor[targetLane] = THREE.MathUtils.clamp(flipCursor[targetLane] + delta, 0, maxIdx);
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const centerPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(CONFIG.y + CONFIG.size * 0.5));
+    const planeHitPoint = new THREE.Vector3();
+
+    function inspectPointer(e) {
+      const boxScale = getActiveBoxScale();
+      centerPlane.constant = -((CONFIG.y + CONFIG.size * 0.5) * boxScale);
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const hits = raycaster.intersectObjects(allRecords, true);
+      if (hits.length > 0) {
+        let obj = hits[0].object;
+        while (obj && obj.userData.index === undefined) obj = obj.parent;
+        if (obj) {
+          setActiveLane(obj.userData.laneIndex);
+          return { lane: obj.userData.laneIndex, hitRecord: obj };
+        }
+      }
+
+      if (raycaster.ray.intersectPlane(centerPlane, planeHitPoint)) {
+        const detected = planeHitPoint.x < CONFIG.x * boxScale ? 0 : 1;
+        setActiveLane(detected);
+        return { lane: detected, hitRecord: null };
+      }
+
+      return { lane: activeLane, hitRecord: null };
+    }
+
+    let dragMode = 'none';
+    let dragLane = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let focusSwipeDelta = 0;
+    let dragMoved = false;
+    let startedOnRecord = null;
+
+    function isHeaderOrOverlayTarget(target) {
+      return Boolean(
+        target &&
+        target.closest &&
+        target.closest('#sideHeader, button')
+      );
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (dragMode === 'none' && isHeaderOrOverlayTarget(e.target)) {
+        return;
+      }
+
+      if (focusedRecord) {
+        if (dragMode === 'focusSwipe') {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          focusSwipeDelta += Math.abs(dy) > Math.abs(dx) ? dy : dx;
+        }
+        return;
+      }
+
+      if (dragMode === 'none') {
+        if (e.pointerType === 'mouse') {
+          const { hitRecord } = inspectPointer(e);
+          document.body.style.cursor = hitRecord ? 'pointer' : 'grab';
+        }
+        return;
+      }
+
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      if (Math.hypot(dx, dy) > 6) dragMoved = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+
+      if (dragMode === 'flip') {
+        const flipScale = e.pointerType === 'touch' ? 0.032 : 0.025;
+        stepFlip(dy * flipScale, dragLane);
+      } else if (dragMode === 'orbit') {
+        azimuth -= dx * 0.0068;
+        polar -= dy * 0.0058;
+        updateCameraTransform();
+      }
+    });
+
+    window.addEventListener('pointerdown', (e) => {
+      if (isHeaderOrOverlayTarget(e.target)) return;
+
+      lastX = e.clientX;
+      lastY = e.clientY;
+      focusSwipeDelta = 0;
+
+      if (focusedRecord) {
+        dragMode = 'focusSwipe';
+        return;
+      }
+
+      const { lane, hitRecord } = inspectPointer(e);
+      startedOnRecord = hitRecord;
+      dragLane = lane;
+      dragMoved = false;
+
+      dragMode = hitRecord ? 'flip' : 'orbit';
+      if (e.pointerType === 'mouse') {
+        document.body.style.cursor = dragMode === 'orbit' ? 'grabbing' : 'pointer';
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (focusedRecord) {
+        if (dragMode === 'focusSwipe' && Math.abs(focusSwipeDelta) > 45) {
+          stepFocusedRecord(focusSwipeDelta > 0 ? 1 : -1);
+        }
+        dragMode = 'none';
+        focusSwipeDelta = 0;
+        return;
+      }
+
+      if (dragMode === 'flip' && !dragMoved && startedOnRecord) {
+        const { hitRecord } = inspectPointer(e);
+        if (hitRecord && hitRecord === startedOnRecord) {
+          openFocus(hitRecord);
+        }
+      }
+      dragMode = 'none';
+      startedOnRecord = null;
+      if (e.pointerType === 'mouse') {
+        document.body.style.cursor = 'default';
+      }
+    });
+
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (focusedRecord) {
+          e.preventDefault();
+          if (Math.abs(e.deltaY) > 12) {
+            stepFocusedRecord(e.deltaY > 0 ? 1 : -1);
+          }
+          return;
+        }
+        if (isHeaderOrOverlayTarget(e.target)) return;
+        e.preventDefault();
+        const { lane } = inspectPointer(e);
+        stepFlip(e.deltaY * 0.003, lane);
+      },
+      { passive: false }
+    );
+
+    const clock = new THREE.Clock();
+    const focusZoomScale = new THREE.Vector3();
+    const camRightVec = new THREE.Vector3();
+    const camForwardVec = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const halfThick = (CONFIG.sleeveThickness * 0.5) * CONFIG.size;
+
+      for (let laneIdx = 0; laneIdx < 2; laneIdx++) {
+        const cursor = flipCursor[laneIdx];
+        const laneX = CONFIG.x + (laneIdx === 0 ? -CONFIG.spread : CONFIG.spread);
+        const total = lanes[laneIdx].length;
+
+        lanes[laneIdx].forEach((rec, i) => {
+          const orderFromFront = total - 1 - i;
+          const targetFlip = THREE.MathUtils.clamp(cursor - orderFromFront, 0, 1);
+
+          rec.userData.flipProgress = THREE.MathUtils.lerp(
+            rec.userData.flipProgress,
+            targetFlip,
+            1 - Math.exp(-12 * dt)
+          );
+
+          const p = rec.userData.flipProgress;
+          const baseZ = CONFIG.z + CONFIG.stepZ * i;
+
+          const stackedOffset = orderFromFront * (CONFIG.size * CONFIG.sleeveThickness * 1.33);
+          const safeFrontLimitZ = CONFIG.frontWallZ - stackedOffset - halfThick;
+          const availableRoomZ = Math.max(0.005, safeFrontLimitZ - baseZ);
+
+          const maxSafeSin = THREE.MathUtils.clamp(availableRoomZ / CONFIG.size, -0.95, 0.95);
+          const wallStopAngleX = Math.asin(maxSafeSin);
+          const finalFlippedRotX = Math.min(CONFIG.maxFlipAngle, wallStopAngleX);
+
+          rec.rotation.x = THREE.MathUtils.lerp(
+            CONFIG.tilt,
+            Math.max(CONFIG.tilt, finalFlippedRotX),
+            p
+          );
+          rec.position.set(laneX, CONFIG.y, baseZ);
+        });
+      }
+
+      const targetFocus = focusedRecord ? 1 : 0;
+      const animSpeed = focusedRecord ? 4.2 : 12.5;
+      focusAnimProgress = THREE.MathUtils.lerp(
+        focusAnimProgress,
+        targetFocus,
+        1 - Math.exp(-animSpeed * dt)
+      );
+
+      if (focusSleeveAssembly.visible) {
+        computeFocusTargetTransform(focusTargetPos, focusTargetQuat);
+        const t = THREE.MathUtils.clamp(focusAnimProgress, 0, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+
+        focusSleeveAssembly.position.lerpVectors(focusStartPos, focusTargetPos, ease);
+        focusSleeveAssembly.quaternion.slerpQuaternions(focusStartQuat, focusTargetQuat, ease);
+
+        const unifiedScale = getUnifiedFocusScale();
+        focusZoomScale.setScalar(unifiedScale);
+        focusSleeveAssembly.scale.lerpVectors(focusStartScale, focusZoomScale, ease);
+        updateFocusActionRowStyleAndPosition(unifiedScale);
+
+        if (discExitState === 'SLIDING_RIGHT' && focusedRecord) {
+          const speed = Math.max(0.05, CONFIG.discExitSpeed);
+          discSlideProgress = Math.min(1, discSlideProgress + dt * speed);
+          const smoothSlide = discSlideProgress * discSlideProgress * (3 - 2 * discSlideProgress);
+
+          camRightVec.set(1, 0, 0).applyQuaternion(camera.quaternion).normalize();
+          camForwardVec.copy(camera.getWorldDirection(new THREE.Vector3())).normalize();
+
+          const initialPeekShift = unifiedScale * (0.022 + CONFIG.discPeekOffset);
+          const rightShift = initialPeekShift + unifiedScale * 4.8 * smoothSlide;
+          const zOffset = THREE.MathUtils.lerp(0, unifiedScale * 0.02, smoothSlide);
+
+          exitDiscPivot.quaternion.copy(camera.quaternion);
+          exitDiscPivot.position
+            .copy(focusSleeveAssembly.position)
+            .addScaledVector(camForwardVec, zOffset)
+            .addScaledVector(camRightVec, rightShift);
+          exitDiscPivot.scale.setScalar(unifiedScale);
+          exitDiscMesh.rotation.z = 0;
+
+          if (discSlideProgress >= 0.68 && !isNavigatingToSample) {
+            transitionFadeEl.classList.add('active');
+          }
+
+          if (discSlideProgress >= 1) {
+            discExitState = 'DONE';
+            exitDiscPivot.visible = false;
+            navigateToSamplePage(focusedRecord);
+          }
+        }
+
+        if (!focusedRecord && focusAnimProgress < 0.015) {
+          focusSleeveAssembly.visible = false;
+        }
+      }
+
+      renderer.render(scene, camera);
+      focusRenderer.render(focusScene, camera);
+    }
+    animate();
+
+    function handleResize() {
+      const { width, height } = getViewportSize();
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      applyBoxScale();
+      updateFocusActionRowStyleAndPosition(getUnifiedFocusScale());
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(width, height);
+      focusRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      focusRenderer.setSize(width, height);
+    }
+
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', () => {
+      setTimeout(handleResize, 120);
+    });
+  </script>
+</body>
+</html>
